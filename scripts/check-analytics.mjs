@@ -11,7 +11,7 @@ function browser(saved = null, options = {}) {
     referrer: 'https://example.com/?private=value',
     documentElement: { lang: 'es' },
     getElementById(id) { return elements[id] ??= { hidden: true, focus() {}, addEventListener(name, fn) { this[name] = fn; } }; },
-    createElement() { return {}; },
+    createElement() { return { setAttribute(name, value) { this[name] = value; } }; },
     head: { appendChild(script) { scripts.push(script); } },
     addEventListener(name, fn) { events[name] = fn; },
   };
@@ -24,9 +24,14 @@ function browser(saved = null, options = {}) {
     setItem(key, value) { storage.set(key, value); },
     removeItem(key) { storage.delete(key); },
   } });
-  return { elements, events, scripts, window, location };
+  return { elements, events, get scripts() { return scripts.filter(script => script.src.includes('googletagmanager.com')); }, get beacons() { return scripts.filter(script => script.src.includes('cloudflareinsights.com')); }, window, location };
 }
 const fresh = browser();
+assert.equal(fresh.beacons.length, 1);
+assert.equal(fresh.beacons[0].type, 'module');
+assert.equal(JSON.parse(fresh.beacons[0]['data-cf-beacon']).token, '7f188a0713c443699d90ba47fb58fb77');
+assert.equal(browser('denied').beacons.length, 1);
+assert.equal(browser('granted').beacons.length, 1);
 assert.equal(fresh.scripts.length, 0);
 fresh.events['contact-submitted']();
 assert.ok(!fresh.window.dataLayer.some(args => args[0] === 'event'));
@@ -60,6 +65,7 @@ for (const options of [
   const test = browser('granted', options);
   test.events['contact-submitted']();
   assert.equal(test.scripts.length, 0);
+  assert.equal(test.beacons.length, 0);
   assert.ok(!test.window.dataLayer.some(args => args[0] === 'event'));
 }
 assert.equal(browser('granted', { storage: { 'agartha-analytics-test': '1' }, location: { search: '?analytics_test=0' } }).scripts.length, 1);

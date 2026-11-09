@@ -1,5 +1,15 @@
 # Medição de campanhas e contatos
 
+## Audiência sem cookies — Cloudflare Web Analytics
+
+Desde 09/11/2026, o componente Analytics carrega também o beacon do Cloudflare Web Analytics em produção, independentemente da escolha de cookies do Google Analytics. O site continua hospedado no GitHub Pages; não há alteração de DNS ou proxy. O identificador público do beacon não é uma credencial de API.
+
+O Cloudflare mede audiência, páginas, origens e desempenho sem cookies de analytics. Não oferece o mesmo relatório de campanhas e eventos personalizados do GA4; não somar os totais dos dois serviços. Bloqueadores e JavaScript desativado ainda podem impedir a coleta. A coleta não recupera acessos passados.
+
+A exclusão `analytics_test=1`, sua preferência persistida e os hosts de desenvolvimento bloqueiam ambos os scripts. Google Analytics e eventos de contato continuam exigindo consentimento. A política de privacidade PT/EN/ES descreve os dois serviços.
+
+Documentação: https://developers.cloudflare.com/web-analytics/about/
+
 Propriedade GA4: 550127037, denominada `meu-antigravity-app-b50a8`. Fluxo web: Studio Agartha, `G-BK38XHQQYC`. O nome herdado do Firebase não indica uma propriedade diferente.
 
 ## Consentimento e testes
